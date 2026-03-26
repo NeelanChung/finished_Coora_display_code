@@ -4,9 +4,26 @@
 #include <BLEScan.h>
 #include <BLEAdvertisedDevice.h>
 
+//define hardware pins and debounce logic stuff
+#define BUTTON_PIN 3 
+#define DEBOUCE_TIME
+#define DEBOUNCE_ON 0
+#define DEBOUNCE_OFF 1
+// define uuid and characteristic flags
 #define DEVICE_NAME "CIA Monitoring Device"
 #define SERVICE_1_UUID "0d3a14c3-75f8-484c-8d1b-6201210119a1"
-#define CHARACTERISTIC_1A_UUID "91f965bc-06ff-4b3b-8426-f1ac72732341"
+#define CHARACTERISTIC_PACE_UUID "91f965bc-06ff-4b3b-8426-f1ac72732341"
+#define CHARACTERISTIC_DISTANCE_UUID ""
+#define CHARACTERISTIC_DIRECTION_UUID ""
+
+volatile uint8_t pace_flag = 0;  
+volatile uint8_t distance_flag = 0; 
+volatile uint8_t direction_flag = 0; 
+
+
+
+
+
 
 // define display stuff 
 
@@ -22,31 +39,6 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 // define screen modes
 DisplayData oled_64x32; 
 
-
-
-/*
-  TODO
-  [x] create BLE device
-  
-  [x] Create Server 
-    []Bluetooth low energy
-    []Bluetooth low energy
-
-  [x] create Server Callbacks 
-
-  [x] Create Service 
-
-  [x] Create charactersitic
-    [] Define a characteristic UUID
-    [] Create a characteristic 
-    [] Add Charactersitic to Service
-
-  [x] create characteristic callback 
-    [] create a sub class to override BLECharracteristicCallbacks
-    [] send millis value every time request comes in?N 
-
-
-*/
 //callbak functions that get excuted whenever client connects to server. 
 class MyServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer *pServer){
@@ -69,33 +61,24 @@ class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {
   }
 // define behaviour for when a characteristic is written to. 
   void onWrite(BLECharacteristic *pCharacteristic){
+    switch(BLECharaceteristic.getServiceUUID()){
+      case CHARACTERISTIC_PACE_UUID: 
+        pace_flag = 1; 
+      break; 
+      case CHARACTERISTIC_DISTANCE_UUID: 
+        distance_flag = 1; 
+      break; 
+      case CHARACTERISTIC_DIRECTION_UUID: 
+        direction_flag = 1; 
+      break;
 
-    String PrintedString = ""; 
-    String rxValue = pCharacteristic->getValue(); 
-    if(rxValue.length() > 0) {
-      Serial.print("Received Bytes(in hexadecimal): ");
-      for (int i = 0; i < rxValue.length(); i++){
-        // Convert byte to Hex string
-        String hexByte = String((uint8_t)rxValue[i], HEX);
-    
-        // Add a leading zero if it's a single digit (e.g., 'd' becomes '0d')
-        if (hexByte.length() < 2) PrintedString += "0";
-    
-        PrintedString += hexByte;
-        PrintedString += " "; // Add a space so it's readable: "01 0D"
-      }
+      default: 
+      return; 
     }
 
-    display.clearDisplay();
-    display.setTextSize(1);
-    display.setTextColor(SSD1306_WHITE);
-    display.setCursor(0,0);
-    display.println(PrintedString);
-    display.display();
   }
 
 };
-
 
 
 void setup() {
@@ -119,9 +102,9 @@ void setup() {
   BLEService *pService = pServer->createService(SERVICE_1_UUID);
 
 // create a characteristic. 
-  BLECharacteristic *pCharacteristic = pService->createCharacteristic(CHARACTERISTIC_1A_UUID, 
+  BLECharacteristic *pCharacteristic = pService->createCharacteristic(CHARACTERISTIC_PACE_UUID, 
   BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE);
-
+  //set characteristic callbacks.
   pCharacteristic->setCallbacks(new MyCharacteristicCallbacks());
 
 
@@ -136,22 +119,49 @@ void setup() {
 }
 
 void loop() {
-  if()
-
   if(button_signal_debounced()){
     ui_next_screen();
   }
   
   ui_draw(&oled_64x32); 
 
+  if(pace_flag){
+    //process data for pace, write it into array inside of struct
+    pace_flag = 0; 
+  }
+
+  if(distance_flag){
+    //process data for pace 
+    distance_flag = 0; 
+  }
+
+  if(direction_flag){
+    //process data for directon
+    distance_flag = 0; 
+  }
 }
 
 
-button_signal_debounced(){
+uint8_t button_signal_debounced() {
+  static uint8_t raw_signal = DEBOUNCE_OFF;
+  static uint8_t stable_signal = DEBOUNCE_OFF;
+  static unsigned long time_since_sigchange = 0;
 
+  uint8_t edge_trigger = 0;
+  uint8_t current_read = digitalRead(BUTTON_PIN);
 
+  if (raw_signal != current_read) {
+    time_since_sigchange = millis();
+    raw_signal = current_read;
+  }
 
-
+  if (millis() - time_since_sigchange >= DEBOUNCE_TIME) {
+      if (raw_signal == DEBOUNCE_ON && stable_signal == DEBOUNCE_OFF) {
+        edge_trigger = 1;
+      }
+    }
+  }
+  return edge_trigger;
 }
 
 

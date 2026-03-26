@@ -1,9 +1,8 @@
 #include "ui.h"
-#include 
-void draw_start_screen()
-void draw_pace_screen(DisplayData *data)
-void draw_distance_screen(DisplayData *data)
-void draw_directions_screen(DisplayData *data)
+void draw_start_screen();
+void draw_pace_screen(DisplayData *data);
+void draw_distance_screen(DisplayData *data);
+void draw_directions_screen(DisplayData *data)''
 
 
 void ui_draw(DisplayData *data){
