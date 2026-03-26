@@ -3,7 +3,7 @@
 #include <BLEScan.h>
 #include <BLEAdvertisedDevice.h>
 
-#define DEVICE_NAME "CIA Monitoring Device"
+#define DEVICE_NAME "COORA_Goggles"
 #define SERVICE_1_UUID "0d3a14c3-75f8-484c-8d1b-6201210119a1"
 #define CHARACTERISTIC_1A_UUID "91f965bc-06ff-4b3b-8426-f1ac72732341"
 
@@ -40,6 +40,7 @@ class MyServerCallbacks : public BLEServerCallbacks {
   void onDisconnect(BLEServer *pServer){
     digitalWrite(2, LOW); 
     Serial.println("Client Disconnected");
+    delay(200); 
     BLEDevice::startAdvertising(); 
   }
 };
