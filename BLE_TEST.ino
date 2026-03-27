@@ -71,7 +71,6 @@ class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {
       case CHARACTERISTIC_DIRECTION_UUID: 
         direction_flag = 1; 
       break;
-
       default: 
       return; 
     }
