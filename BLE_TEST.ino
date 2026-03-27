@@ -2,10 +2,19 @@
 #include <BLEUtils.h>
 #include <BLEScan.h>
 #include <BLEAdvertisedDevice.h>
+// include display libraries 
+#include <Adafruit_SSD1306.h>
+#include <Wire.h>
+
 
 #define DEVICE_NAME "COORA_Goggles"
 #define SERVICE_1_UUID "0d3a14c3-75f8-484c-8d1b-6201210119a1"
 #define CHARACTERISTIC_1A_UUID "91f965bc-06ff-4b3b-8426-f1ac72732341"
+
+//define display object
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
 
 /*
   TODO
@@ -56,7 +65,13 @@ class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {
     if(rxValue.length() > 0) {
       Serial.print("Received Bytes(in hexadecimal): ");
       for (int i = 0; i < rxValue.length(); i++){
+        display.clearDisplay(); 
+        display.setCursor(3,3);
+        display.println();
+        display.display();
+
         Serial.printf("%02X ", (uint8_t)rxValue[i]);
+
       }
       
     }
@@ -71,6 +86,19 @@ void setup() {
   pinMode(2, OUTPUT);
   Serial.begin(9600);
   Serial.println("ESP32 BLE Server setup beggining... ");
+
+  // setup display: 
+  Serial.begin(9600);
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { 
+    Serial.println("display setup failed");
+    for(;;); // Loop forever if failed
+  }
+
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  display.ssd1306_command(0xA0); // horizontal mirror
 
   BLEDevice::init(DEVICE_NAME); // bleDevice is a class, and init is a static function 
 
