@@ -6,6 +6,9 @@
 #include <Adafruit_SSD1306.h>
 #include <Wire.h>
 
+#define SCREEN_WIDTH 64  // Updated for 64x32
+#define SCREEN_HEIGHT 32 // Updated for 64x32
+#define OLED_RESET    -1 // Reset pin # (or -1 if sharing Arduino reset pin)
 
 #define DEVICE_NAME "COORA_Goggles"
 #define SERVICE_1_UUID "0d3a14c3-75f8-484c-8d1b-6201210119a1"
@@ -16,30 +19,8 @@
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 
-/*
-  TODO
-  [x] create BLE device
-  
-  [x] Create Server 
-    []Bluetooth low energy
-    []Bluetooth low energy
-
-  [x] create Server Callbacks 
-
-  [x] Create Service 
-
-  [x] Create charactersitic
-    [] Define a characteristic UUID
-    [] Create a characteristic 
-    [] Add Charactersitic to Service
-
-  [x] create characteristic callback 
-    [] create a sub class to override BLECharracteristicCallbacks
-    [] send millis value every time request comes in?N 
 
 
-*/
-//callbak functions that get excuted whenever client connects to server. 
 class MyServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer *pServer){
     digitalWrite(2, HIGH); 
@@ -62,20 +43,21 @@ class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {
 
   void onWrite(BLECharacteristic *pCharacteristic){
     String rxValue = pCharacteristic->getValue(); 
+    char buffer[16] = {0}; 
     if(rxValue.length() > 0) {
-      Serial.print("Received Bytes(in hexadecimal): ");
-      for (int i = 0; i < rxValue.length(); i++){
-        display.clearDisplay(); 
-        display.setCursor(3,3);
-        display.println();
-        display.display();
+      display.clearDisplay(); 
+      display.setCursor(3, 3); // Move this OUTSIDE the loop
 
-        Serial.printf("%02X ", (uint8_t)rxValue[i]);
-
+      for (int i = 0; i < rxValue.length(); i++) {
+        char buffer[4]; // 3 chars ("FF ") + null terminator
+        sprintf(buffer, "%02X ", (uint8_t)rxValue[i]);
+          
+        display.print(buffer); // Use .print() to keep them on one line
+        Serial.print(buffer);
       }
-      
+  
+      display.display(); // Move this OUTSIDE to show the whole string at once
     }
-    Serial.println(rxValue); 
   }
 
 };
