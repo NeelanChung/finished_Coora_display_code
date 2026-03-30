@@ -2,16 +2,10 @@
 #include <Adafruit_SSD1306.h>
 #include <Wire.h>
 
-#define PACE_SIZE 
-#define DISTANCE_SIZE
-#define DIRECTIONS_SZE
-
 typedef enum {
-  START_SCREEN = 0, 
-  PACE_SCREEN, 
+  PACE_SCREEN = 0, 
   DISTANCE_SCREEN, 
   DIRECTIONS_SCREEN,
-  END_SCREEN,
   NUM_STATES
 } Screens; 
 
@@ -19,9 +13,9 @@ typedef struct {
   String Pace; 
   String Distance; 
   String Direction; 
-  Screens screen; 
+  Screens Screen; 
 
 }DisplayData; 
 
-void ui_draw(DisplayData *data);
-void ui_next_screen();
+void ui_draw(DisplayData& data, Adafruit_SSD1306& display);
+void ui_next_screen(DisplayData& data);
