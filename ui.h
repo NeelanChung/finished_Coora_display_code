@@ -11,13 +11,14 @@ typedef enum {
   PACE_SCREEN, 
   DISTANCE_SCREEN, 
   DIRECTIONS_SCREEN,
+  END_SCREEN,
   NUM_STATES
 } Screens; 
 
 typedef struct {
-  uint8_t pace_image[PACE_SIZE]; 
-  uint8_t distance_image[DISTANCE_SIZE]; 
-  uint8_t directions_image[DIRECTIONS_SIZE]; 
+  String Pace; 
+  String Distance; 
+  String Direction; 
   Screens screen; 
 
 }DisplayData; 

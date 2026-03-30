@@ -20,6 +20,9 @@ volatile uint8_t pace_flag = 0;
 volatile uint8_t distance_flag = 0; 
 volatile uint8_t direction_flag = 0; 
 
+String Distance; 
+String Pace; 
+String Direction; 
 
 
 
@@ -37,7 +40,7 @@ volatile uint8_t direction_flag = 0;
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 // define screen modes
-DisplayData oled_64x32; 
+DisplayData Oled_64x32; 
 
 //callbak functions that get excuted whenever client connects to server. 
 class MyServerCallbacks : public BLEServerCallbacks {
@@ -122,21 +125,21 @@ void loop() {
     ui_next_screen();
   }
   
-  ui_draw(&oled_64x32); 
+  ui_draw(&Oled_64x32); 
 
   if(pace_flag){
-    //process data for pace, write it into array inside of struct
+    Oled_64x32.Pace = PaceCharacteristic->readValue();
     pace_flag = 0; 
   }
 
   if(distance_flag){
-    //process data for pace 
+    Oled_64x32.Distance = DistanceCharacteristic->readValue(); 
     distance_flag = 0; 
   }
 
   if(direction_flag){
-    //process data for directon
-    distance_flag = 0; 
+    Oled_64x32.Direction = DirectionCharacteristic->readValue(); 
+    direction_flag = 0; 
   }
 }
 
@@ -158,6 +161,8 @@ uint8_t button_signal_debounced() {
       if (raw_signal == DEBOUNCE_ON && stable_signal == DEBOUNCE_OFF) {
         edge_trigger = 1;
       }
+
+      stable_signal = raw_signal;
     }
   }
   return edge_trigger;
