@@ -12,7 +12,9 @@
 
 #define DEVICE_NAME "COORA_Goggles"
 #define SERVICE_1_UUID "0d3a14c3-75f8-484c-8d1b-6201210119a1"
-#define CHARACTERISTIC_1A_UUID "91f965bc-06ff-4b3b-8426-f1ac72732341"
+#define PACE_CHARACTERISTIC_UUID "91f965bc-06ff-4b3b-8426-f1ac72732341"
+#define DIRECTION_CHARACTERISTIC_UUID "0c423f0d-3717-4389-b77c-6584aec8e590"
+#define DISTANCE_CHARACTERISTIC_UUID "6c4c3ba5-d342-4057-9b3d-a90b709908fc"
 
 //define display object
 
@@ -37,8 +39,7 @@ class MyServerCallbacks : public BLEServerCallbacks {
 
 class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {
   void onRead(BLECharacteristic *pCharacteristic){
-    uint32_t currentMillis = millis() / 1000; 
-    pCharacteristic->setValue(currentMillis);
+    
   }
 
   void onWrite(BLECharacteristic *pCharacteristic){
@@ -91,11 +92,33 @@ void setup() {
 // create a service 
   BLEService *pService = pServer->createService(SERVICE_1_UUID);
 
-// create a characteristic. 
-  BLECharacteristic *pCharacteristic = pService->createCharacteristic(CHARACTERISTIC_1A_UUID, 
+// create characteristics. 
+  BLECharacteristic *PaceCharacteristic = pService->createCharacteristic(PACE_CHARACTERISTIC_UUID, 
   BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE);
 
-  pCharacteristic->setCallbacks(new MyCharacteristicCallbacks());
+  BLECharacteristic *DistanceCharacteristic = pService->createCharacteristic(DISTANCE_CHARACTERISTIC_UUID, 
+  BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE);
+
+  BLECharacteristic *DirectionCharacteristic = pService->createCharacteristic(DIRECTION_CHARACTERISTIC_UUID, 
+  BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE);
+
+// set callbacks for characteristics 
+  PaceCharacteristic->setCallbacks(new MyCharacteristicCallbacks());
+  DistanceCharacteristic->setCallbacks(new MyCharacteristicCallbacks());
+  DirectionCharacteristic->setCallbacks(new MyCharacteristicCallbacks());
+
+// give the characteristics descriptors
+  BLEDescriptor *PaceDescriptor = new BLEDescriptor(BLEUUID((uint16_t)0x2901));
+  PaceDescriptor->setValue("Pace");
+  PaceCharacteristic->addDescriptor(PaceDescriptor); 
+
+  BLEDescriptor *DistanceDescriptor = new BLEDescriptor(BLEUUID((uint16_t)0x2901));
+  DistanceDescriptor->setValue("Distance");
+  DistanceCharacteristic->addDescriptor(DistanceDescriptor); 
+
+  BLEDescriptor *DirectionDescriptor = new BLEDescriptor(BLEUUID((uint16_t)0x2901));
+  DirectionDescriptor->setValue("Direction");
+  DirectionCharacteristic->addDescriptor(DirectionDescriptor); 
 
 
   //start service
