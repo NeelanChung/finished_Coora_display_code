@@ -10,16 +10,16 @@
 // include ui library
 #include "ui.h"
 //define hardware pins and debounce logic stuff
-#define BUTTON_PIN 3 
+#define LED_PIN 2
+#define BUTTON_PIN 13
 #define DEBOUNCE_TIME 20
 #define DEBOUNCE_ON 0
 #define DEBOUNCE_OFF 1
 
 
-volatile uint8_t pace_flag = 0;  
+volatile uint8_t pace_flag = 0;
 volatile uint8_t distance_flag = 0; 
 volatile uint8_t direction_flag = 0; 
-
 
 
 // define display stuff 
@@ -43,18 +43,22 @@ DisplayData Oled_64x32;
 #define DISTANCE_CHARACTERISTIC_UUID "6c4c3ba5-d342-4057-9b3d-a90b709908fc"
 
 
- BLEServer *pServer = NULL; 
+BLEServer *pServer = NULL; 
+BLEService *pService = NULL; 
+BLECharacteristic *PaceCharacteristic = NULL; 
+BLECharacteristic *DistanceCharacteristic = NULL; 
+BLECharacteristic *DirectionCharacteristic = NULL; 
  
 
 
 class MyServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer *pServer){
-    digitalWrite(2, HIGH); 
+    digitalWrite(LED_PIN, HIGH); 
     Serial.println("Client Connected"); 
   }
 
   void onDisconnect(BLEServer *pServer){
-    digitalWrite(2, LOW); 
+    digitalWrite(LED_PIN, LOW); 
     Serial.println("Client Disconnected");
     delay(200); 
     BLEDevice::startAdvertising(); 
@@ -68,26 +72,25 @@ class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {
   }
 // define behaviour for when a characteristic is written to. 
   void onWrite(BLECharacteristic *pCharacteristic){
-    switch(pCharacteristic.getCharacteristicUUID()){
-      case PACE_CHARACTERISTIC_UUID: 
-        pace_flag = 1; 
-      break; 
-      case DIRECTION_CHARACTERISTIC_UUID: 
-        distance_flag = 1; 
-      break; 
-      case DISTANCE_CHARACTERISTIC_UUID: 
-        direction_flag = 1; 
-      break;
-      default: 
-      return; 
+    BLEUUID uuid = pCharacteristic->getUUID();
+  
+    // Compare it against your defined constants by casting them to BLEUUIDs
+    if (uuid.equals(BLEUUID(PACE_CHARACTERISTIC_UUID))) {
+      pace_flag = 1;
+    } else if (uuid.equals(BLEUUID(DIRECTION_CHARACTERISTIC_UUID))) {
+      direction_flag = 1;
+    } else if (uuid.equals(BLEUUID(DISTANCE_CHARACTERISTIC_UUID))) {
+      distance_flag = 1;
     }
-  }
 
+    digitalWrite(LED_PIN, !digitalRead(LED_PIN)); 
+  }
 };
 
 
 void setup() {
-  pinMode(2, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP); 
   Serial.begin(9600);
   Serial.println("ESP32 BLE Server setup beggining... ");
 
@@ -99,7 +102,7 @@ void setup() {
   display.clearDisplay();
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
-  display.ssd1306_command(0xA0); // horizontal mirror
+  //display.ssd1306_command(0xA0); // horizontal mirror
 
 
   //BLE initialization
@@ -107,19 +110,19 @@ void setup() {
   BLEDevice::init(DEVICE_NAME); // bleDevice is a class, and init is a static function 
 
   //create the server, and initailize server callbacks
-  BLEServer *pServer = BLEDevice::createServer();
+  pServer = BLEDevice::createServer();
 
   pServer->setCallbacks(new MyServerCallbacks()); 
 // create a service 
-  BLEService *pService = pServer->createService(SERVICE_1_UUID);
+  pService = pServer->createService(SERVICE_1_UUID);
 // create characteristics. 
-  BLECharacteristic *PaceCharacteristic = pService->createCharacteristic(PACE_CHARACTERISTIC_UUID, 
+  PaceCharacteristic = pService->createCharacteristic(PACE_CHARACTERISTIC_UUID, 
   BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE);
 
-  BLECharacteristic *DistanceCharacteristic = pService->createCharacteristic(DISTANCE_CHARACTERISTIC_UUID, 
+  DistanceCharacteristic = pService->createCharacteristic(DISTANCE_CHARACTERISTIC_UUID, 
   BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE);
 
-  BLECharacteristic *DirectionCharacteristic = pService->createCharacteristic(DIRECTION_CHARACTERISTIC_UUID, 
+  DirectionCharacteristic = pService->createCharacteristic(DIRECTION_CHARACTERISTIC_UUID, 
   BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE);
 
 // set callbacks for characteristics 
@@ -151,23 +154,26 @@ void setup() {
 void loop() {
   if(button_signal_debounced()){
     ui_next_screen(Oled_64x32);
+    //digitalWrite(LED_PIN, !digitalRead(LED_PIN)); 
+    ui_draw(Oled_64x32, display); 
   }
-  
-  ui_draw(Oled_64x32, display); 
 
   if(pace_flag){
-    Oled_64x32.Pace = PaceCharacteristic->readValue();
+    Oled_64x32.Pace = PaceCharacteristic->getValue();
     pace_flag = 0; 
+    ui_draw(Oled_64x32, display); 
   }
 
   if(distance_flag){
-    Oled_64x32.Distance = DistanceCharacteristic->readValue(); 
+    Oled_64x32.Distance = DistanceCharacteristic->getValue(); 
     distance_flag = 0; 
+    ui_draw(Oled_64x32, display); 
   }
 
   if(direction_flag){
-    Oled_64x32.Direction = DirectionCharacteristic->readValue(); 
+    Oled_64x32.Direction = DirectionCharacteristic->getValue(); 
     direction_flag = 0; 
+    ui_draw(Oled_64x32, display); 
   }
 }
 

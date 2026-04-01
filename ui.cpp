@@ -35,7 +35,7 @@ void ui_draw(DisplayData& data, Adafruit_SSD1306& display){
 }
 
 void ui_next_screen(DisplayData& data){
-  data.screen =  (data.screen + 1) % NUM_STATES;
+  data.Screen =  (data.Screen + 1) % NUM_STATES;
 
 }
 
@@ -72,6 +72,7 @@ void draw_pace_screen(DisplayData& data, Adafruit_SSD1306& display){
     // Now 'distance_number' is correctly populated and ready to print!
   display.clearDisplay();
   display.setCursor(0, 0);
+  display.println("Pace:");
   display.print(pace_number);
   display.display();
 }
@@ -96,6 +97,7 @@ void draw_distance_screen(DisplayData& data, Adafruit_SSD1306& display) {
     // Now 'distance_number' is correctly populated and ready to print!
   display.clearDisplay();
   display.setCursor(0, 0);
+  display.println("Distance:"); 
   display.print(distance_number);
   display.display();
 }
@@ -120,12 +122,10 @@ void draw_directions_screen(DisplayData& data, Adafruit_SSD1306& display){
     case DIRECTION: 
     break; 
     case START: 
-      draw_start_scren(); 
-    return; 
+      draw_start_screen(display);
+    return;  
     case END: 
-      draw_end_screen(); 
-    return; 
-    default:
+      draw_end_screen(display); 
     return; 
   }
 
@@ -135,50 +135,50 @@ void draw_directions_screen(DisplayData& data, Adafruit_SSD1306& display){
 
   switch(arrow) {
     case STRAIGHT:
-      display.println("straight"); 
+      display.println("S"); 
     break; 
     case SLIGHT_RIGHT:
-      display.println("Slight Right"); 
+      display.println("SlR"); 
     break; 
     case RIGHT:
-      display.println("Right"); 
-    break; 
+      display.println("R");
+    break;
     case SHARP_RIGHT: 
-      display.println("Sharp Right"); 
+      display.println("ShR"); 
     break; 
     case U_TURN: 
-      display.println("U Turn"); 
+      display.println("UT"); 
     break; 
     case SHARP_LEFT:
-      display.println("Sharp Left"); 
+      display.println("ShL"); 
     break; 
     case LEFT: 
-      display.println("Left"); 
+      display.println("L"); 
     break; 
     case SLIGHT_LEFT:
-      display.println("Slight_Left"); 
+      display.println("SlL"); 
     break; 
     default: 
     break; 
-
+  }
 
   uint16_t direction_number;
 
-  String OnlyNum = data.Direction.substring(1,3)
+  String OnlyNum = data.Direction.substring(1,3); 
   //create a pointer to OnlyNum
-  const uint8_t* p = (const uint8_t*)OnlyNum.c_str();
+  const uint8_t *p = (const uint8_t*)OnlyNum.c_str();
 
     // 2. Create a pointer to our float so we can access its individual bytes
-  uint8_t* f = (uint8_t*)&direction_number;
+  uint8_t *f = (uint8_t*)&direction_number;
 
     // 3. Manually map the bytes in REVERSE order
     // Phone [0,1,2,3] -> ESP32 [3,2,1,0]
   f[0] = p[1];
   f[1] = p[0];
   
-  display.setCursor(30,0)
-  display.print(direction_number));
-  display.print("m"));
+  display.setCursor(30,0); 
+  display.print(direction_number);
+  display.print("m");
   display.display(); 
 }
 

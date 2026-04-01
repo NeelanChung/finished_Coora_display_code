@@ -13,7 +13,7 @@ typedef struct {
   String Pace; 
   String Distance; 
   String Direction; 
-  Screens Screen; 
+  uint8_t Screen; 
 
 }DisplayData; 
 
