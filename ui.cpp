@@ -28,8 +28,10 @@ void ui_draw(DisplayData& data, Adafruit_SSD1306& display){
     case DIRECTIONS_SCREEN: 
       draw_directions_screen(data, display); 
     default: 
+    case TIME_SCREEN: 
+      draw_time_screen(data, display); 
     break; 
-
+    break; 
   }
 
 }
@@ -42,7 +44,7 @@ void ui_next_screen(DisplayData& data){
 void draw_start_screen(Adafruit_SSD1306& display){
   display.clearDisplay();   // clear buffer
   display.setCursor(0, 0);
-  display.print("START_ROUTE");
+  display.print("START\nROUTE");
   display.display();        // push to screen
 }
 
@@ -73,9 +75,36 @@ void draw_pace_screen(DisplayData& data, Adafruit_SSD1306& display){
   display.clearDisplay();
   display.setCursor(0, 0);
   display.println("Pace:");
-  display.print(pace_number);
+  display.print(pace_number, 1);
+  display.print("min/km"); 
   display.display();
 }
+
+void draw_time_screen(DisplayData& data, Adafruit_SSD1306& display){
+ float pace_number;
+    
+    // 1. Point to the bytes in the string
+  const uint8_t* p = (const uint8_t*)data.Pace.c_str();
+
+    // 2. Create a pointer to our float so we can access its individual bytes
+  uint8_t* f = (uint8_t*)&pace_number;
+
+    // 3. Manually map the bytes in REVERSE order
+    // Phone [0,1,2,3] -> ESP32 [3,2,1,0]
+  f[0] = p[3];
+  f[1] = p[2];
+  f[2] = p[1];
+  f[3] = p[0];
+
+    // Now 'distance_number' is correctly populated and ready to print!
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.println("Pace:");
+  display.print(pace_number, 1);
+  display.print("min/km"); 
+  display.display();
+}
+
 
 
 void draw_distance_screen(DisplayData& data, Adafruit_SSD1306& display) {
@@ -98,7 +127,8 @@ void draw_distance_screen(DisplayData& data, Adafruit_SSD1306& display) {
   display.clearDisplay();
   display.setCursor(0, 0);
   display.println("Distance:"); 
-  display.print(distance_number);
+  display.print(distance_number, 1);
+  display.print("km"); 
   display.display();
 }
 

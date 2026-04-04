@@ -11,7 +11,7 @@
 #include "ui.h"
 //define hardware pins and debounce logic stuff
 #define LED_PIN 2
-#define BUTTON_PIN 13
+#define BUTTON_PIN 7
 #define DEBOUNCE_TIME 20
 #define DEBOUNCE_ON 0
 #define DEBOUNCE_OFF 1
