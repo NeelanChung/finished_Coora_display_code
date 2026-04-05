@@ -6,13 +6,15 @@ typedef enum {
   PACE_SCREEN = 0, 
   DISTANCE_SCREEN, 
   DIRECTIONS_SCREEN,
+  TIME_SCREEN,
   NUM_STATES
 } Screens; 
 
 typedef struct {
   String Pace; 
   String Distance; 
-  String Direction; 
+  String Direction;
+  String Time;  
   uint8_t Screen; 
 
 }DisplayData; 

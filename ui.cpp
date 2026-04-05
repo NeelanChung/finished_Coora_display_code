@@ -6,6 +6,7 @@ void draw_end_screen(DisplayData& data, Adafruit_SSD1306& display);
 void draw_pace_screen(DisplayData& data, Adafruit_SSD1306& display);
 void draw_distance_screen(DisplayData& data, Adafruit_SSD1306& display);
 void draw_directions_screen(DisplayData& data, Adafruit_SSD1306& display); 
+void draw_time_screen(DisplayData& data, Adafruit_SSD1306& display); 
 
 /*  
   ASSUMPTIONS: 
@@ -26,14 +27,14 @@ void ui_draw(DisplayData& data, Adafruit_SSD1306& display){
       draw_distance_screen(data, display); 
     break; 
     case DIRECTIONS_SCREEN: 
-      draw_directions_screen(data, display); 
-    default: 
+      draw_directions_screen(data, display);
+    break;  
     case TIME_SCREEN: 
       draw_time_screen(data, display); 
     break; 
+    default: 
     break; 
   }
-
 }
 
 void ui_next_screen(DisplayData& data){
@@ -73,35 +74,54 @@ void draw_pace_screen(DisplayData& data, Adafruit_SSD1306& display){
 
     // Now 'distance_number' is correctly populated and ready to print!
   display.clearDisplay();
-  display.setCursor(0, 0);
+  display.setCursor(15, 0);
   display.println("Pace:");
+  display.setCursor(9, 8);
   display.print(pace_number, 1);
   display.print("min/km"); 
   display.display();
 }
 
 void draw_time_screen(DisplayData& data, Adafruit_SSD1306& display){
- float pace_number;
+  static unsigned long time_elapsed = 0; 
+  static unsigned long start_time = 0; 
+  bool time_flag; 
+  static bool last_flag_state = 0; 
+  int display_secs = 0; 
+  int display_mins = 0; 
+  int display_hours = 0; 
+  int time_number_secs = 0; 
     
-    // 1. Point to the bytes in the string
-  const uint8_t* p = (const uint8_t*)data.Pace.c_str();
+  time_flag = data.Time[0];  
 
-    // 2. Create a pointer to our float so we can access its individual bytes
-  uint8_t* f = (uint8_t*)&pace_number;
+  if(time_flag){
+    if(time_flag != last_flag_state){
+      start_time = millis(); 
+    }
+    time_elapsed = millis() - start_time; 
+    time_number_secs = time_elapsed / 1000; 
+  }
 
-    // 3. Manually map the bytes in REVERSE order
-    // Phone [0,1,2,3] -> ESP32 [3,2,1,0]
-  f[0] = p[3];
-  f[1] = p[2];
-  f[2] = p[1];
-  f[3] = p[0];
+  last_flag_state = time_flag; 
 
-    // Now 'distance_number' is correctly populated and ready to print!
+  display_hours = time_number_secs / 3600;
+  display_mins  = (time_number_secs % 3600) / 60;
+  display_secs  = time_number_secs % 60;
+
   display.clearDisplay();
-  display.setCursor(0, 0);
-  display.println("Pace:");
-  display.print(pace_number, 1);
-  display.print("min/km"); 
+  display.setCursor(15, 0);
+  display.println("time:");
+  display.setCursor(15, 8);
+  if (display_hours < 10) display.print("0"); 
+  display.print(display_hours);
+  display.print(":");
+
+  if (display_mins < 10) display.print("0");
+  display.print(display_mins);
+  display.print(":");
+
+  if (display_secs < 10) display.print("0");
+  display.print(display_secs);
   display.display();
 }
 
@@ -125,8 +145,9 @@ void draw_distance_screen(DisplayData& data, Adafruit_SSD1306& display) {
 
     // Now 'distance_number' is correctly populated and ready to print!
   display.clearDisplay();
-  display.setCursor(0, 0);
-  display.println("Distance:"); 
+  display.setCursor(10, 0);
+  display.println("Distance:");
+  display.setCursor(15, 8); 
   display.print(distance_number, 1);
   display.print("km"); 
   display.display();
@@ -144,7 +165,7 @@ void draw_directions_screen(DisplayData& data, Adafruit_SSD1306& display){
    
   // set up display 
   display.clearDisplay(); 
-  display.setCursor(0,0); 
+  display.setCursor(15,0); 
 
   // make sure we have the right direction type(start route will exist here)
   uint8_t direction_type = (uint8_t)data.Direction[0]; 
@@ -165,28 +186,28 @@ void draw_directions_screen(DisplayData& data, Adafruit_SSD1306& display){
 
   switch(arrow) {
     case STRAIGHT:
-      display.println("S"); 
+      display.println("Straight"); 
     break; 
     case SLIGHT_RIGHT:
-      display.println("SlR"); 
+      display.println("Sl_left"); 
     break; 
     case RIGHT:
-      display.println("R");
+      display.println("Right");
     break;
     case SHARP_RIGHT: 
-      display.println("ShR"); 
+      display.println("Sh_Right"); 
     break; 
     case U_TURN: 
-      display.println("UT"); 
+      display.println("UTurn"); 
     break; 
     case SHARP_LEFT:
-      display.println("ShL"); 
+      display.println("Sh_Left"); 
     break; 
     case LEFT: 
-      display.println("L"); 
+      display.println("Left"); 
     break; 
     case SLIGHT_LEFT:
-      display.println("SlL"); 
+      display.println("Sl_Left"); 
     break; 
     default: 
     break; 
@@ -206,7 +227,7 @@ void draw_directions_screen(DisplayData& data, Adafruit_SSD1306& display){
   f[0] = p[1];
   f[1] = p[0];
   
-  display.setCursor(30,0); 
+  display.setCursor(15,8); 
   display.print(direction_number);
   display.print("m");
   display.display(); 
